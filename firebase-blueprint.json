@@ -1,0 +1,232 @@
+{
+  "entities": {
+    "MaintenanceRecord": {
+      "title": "MaintenanceRecord",
+      "description": "Workshop maintenance and repair service record synced to the main cloud database.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the mechanic/workshop owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bike": {
+          "type": "string",
+          "description": "Motorcycle model name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "service": {
+          "type": "string",
+          "description": "Description of maintenance or repair service performed.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "cost": {
+          "type": "number",
+          "description": "Service cost in THB (0 to 1000000)."
+        },
+        "mileage": {
+          "type": "number",
+          "description": "Odometer mileage in km at time of service (0 to 1000000)."
+        },
+        "date": {
+          "type": "string",
+          "description": "Service date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current workflow state of the maintenance record.",
+          "enum": ["active", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "bike",
+        "service",
+        "cost",
+        "mileage",
+        "date",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkshopProduct": {
+      "title": "WorkshopProduct",
+      "description": "Parts, oil, and labor price item stored in the workshop cloud catalog.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the workshop owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productCode": {
+          "type": "number",
+          "description": "Numeric item identifier in the workshop catalog."
+        },
+        "category": {
+          "type": "string",
+          "description": "Product category name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "description": "Product or labor item name.",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "costPrice": {
+          "type": "number",
+          "description": "Wholesale cost price in THB."
+        },
+        "retailPrice": {
+          "type": "number",
+          "description": "Retail price in THB."
+        },
+        "installedPrice": {
+          "type": "number",
+          "description": "Price including installation labor in THB."
+        },
+        "note": {
+          "type": "string",
+          "description": "Additional specification or unit notes.",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "productCode",
+        "category",
+        "name",
+        "costPrice",
+        "retailPrice",
+        "installedPrice",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OilReminder": {
+      "title": "OilReminder",
+      "description": "Motorcycle oil change and service interval tracking record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bikeModel": {
+          "type": "string",
+          "description": "Motorcycle model name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "lastOilChangeMileage": {
+          "type": "number",
+          "description": "Odometer reading at last oil change in km."
+        },
+        "currentMileage": {
+          "type": "number",
+          "description": "Current odometer reading in km."
+        },
+        "intervalKm": {
+          "type": "number",
+          "description": "Service interval distance in km."
+        },
+        "lastChangeDate": {
+          "type": "string",
+          "description": "Date of last oil change in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "oilBrandGrade": {
+          "type": "string",
+          "description": "Recommended oil viscosity and JASO grade.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "notes": {
+          "type": "string",
+          "description": "Service notes.",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "bikeModel",
+        "lastOilChangeMileage",
+        "currentMileage",
+        "intervalKm",
+        "lastChangeDate",
+        "oilBrandGrade",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/maintenance_records/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/MaintenanceRecord"
+      },
+      "description": "Stores workshop maintenance and service records per authenticated user."
+    },
+    "/workshop_products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/WorkshopProduct"
+      },
+      "description": "Stores synced workshop parts, oil, and labor prices per authenticated user."
+    },
+    "/oil_reminders/{userId}": {
+      "schema": {
+        "$ref": "#/entities/OilReminder"
+      },
+      "description": "Stores the oil change reminder state keyed by the authenticated user's UID."
+    }
+  }
+}

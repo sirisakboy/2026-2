@@ -1,0 +1,8 @@
+{
+  "name": "MotorBoy Tech & Workshop Pro",
+  "description": "มอเตอร์บอย ผู้ช่วยอู่และช่างมอเตอร์ไซค์มืออาชีพ: เครื่องมือคำนวณอัตราทดสเตอร์/กำลังอัด, ระบบแจ้งเตือนถ่ายน้ำมันเครื่อง, คู่มือซ่อมและวงจรสายไฟ ECU/CDI, รหัสโค้ดลีด DTC P-Codes, ตารางราคาอะไหล่ และวิทยุออนไลน์ช่าง",
+  "requestFrame": "auto",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

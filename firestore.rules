@@ -1,0 +1,272 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all MUST be the very first rule block
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Blueprint Validation Helper: MaintenanceRecord
+    function isValidMaintenanceRecord(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'bike',
+          'service',
+          'cost',
+          'mileage',
+          'date',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'bike',
+          'service',
+          'cost',
+          'mileage',
+          'date',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.bike is string &&
+        data.bike.size() >= 1 &&
+        data.bike.size() <= 100 &&
+        data['service'] is string &&
+        data['service'].size() >= 1 &&
+        data['service'].size() <= 200 &&
+        data.cost is number &&
+        data.cost >= 0 &&
+        data.cost <= 1000000 &&
+        data.mileage is number &&
+        data.mileage >= 0 &&
+        data.mileage <= 1000000 &&
+        data.date is string &&
+        data.date.size() == 10 &&
+        data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.status is string &&
+        data.status.size() >= 6 &&
+        data.status.size() <= 9 &&
+        (data.status == 'active' || data.status == 'completed') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Blueprint Validation Helper: WorkshopProduct
+    function isValidWorkshopProduct(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'productCode',
+          'category',
+          'name',
+          'costPrice',
+          'retailPrice',
+          'installedPrice',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'productCode',
+          'category',
+          'name',
+          'costPrice',
+          'retailPrice',
+          'installedPrice',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.productCode is number &&
+        data.productCode >= 1 &&
+        data.productCode <= 100000 &&
+        data.category is string &&
+        data.category.size() >= 1 &&
+        data.category.size() <= 80 &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 150 &&
+        data.costPrice is number &&
+        data.costPrice >= 0 &&
+        data.costPrice <= 1000000 &&
+        data.retailPrice is number &&
+        data.retailPrice >= 0 &&
+        data.retailPrice <= 1000000 &&
+        data.installedPrice is number &&
+        data.installedPrice >= 0 &&
+        data.installedPrice <= 1000000 &&
+        data.note is string &&
+        data.note.size() <= 200 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Blueprint Validation Helper: OilReminder
+    function isValidOilReminder(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'bikeModel',
+          'lastOilChangeMileage',
+          'currentMileage',
+          'intervalKm',
+          'lastChangeDate',
+          'oilBrandGrade',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId',
+          'bikeModel',
+          'lastOilChangeMileage',
+          'currentMileage',
+          'intervalKm',
+          'lastChangeDate',
+          'oilBrandGrade',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.bikeModel is string &&
+        data.bikeModel.size() >= 1 &&
+        data.bikeModel.size() <= 100 &&
+        data.lastOilChangeMileage is number &&
+        data.lastOilChangeMileage >= 0 &&
+        data.lastOilChangeMileage <= 1000000 &&
+        data.currentMileage is number &&
+        data.currentMileage >= 0 &&
+        data.currentMileage <= 1000000 &&
+        data.intervalKm is number &&
+        data.intervalKm >= 100 &&
+        data.intervalKm <= 100000 &&
+        data.lastChangeDate is string &&
+        data.lastChangeDate.size() == 10 &&
+        data.lastChangeDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.oilBrandGrade is string &&
+        data.oilBrandGrade.size() >= 1 &&
+        data.oilBrandGrade.size() <= 100 &&
+        data.notes is string &&
+        data.notes.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Collection 1: /maintenance_records/{recordId}
+    match /maintenance_records/{recordId} {
+      allow get: if isSignedIn() && isValidId(recordId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(recordId) &&
+        isValidMaintenanceRecord(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(recordId) &&
+        isValidMaintenanceRecord(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(recordId) &&
+        existing().ownerId == request.auth.uid;
+    }
+
+    // Collection 2: /workshop_products/{productId}
+    match /workshop_products/{productId} {
+      allow get: if isSignedIn() && isValidId(productId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(productId) &&
+        isValidWorkshopProduct(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(productId) &&
+        isValidWorkshopProduct(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().productCode == existing().productCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(productId) &&
+        existing().ownerId == request.auth.uid;
+    }
+
+    // Collection 3: /oil_reminders/{userId}
+    match /oil_reminders/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && userId == request.auth.uid;
+      allow list: if isSignedIn() && userId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidOilReminder(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        isValidOilReminder(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(userId) &&
+        userId == request.auth.uid &&
+        existing().ownerId == request.auth.uid;
+    }
+  }
+}
